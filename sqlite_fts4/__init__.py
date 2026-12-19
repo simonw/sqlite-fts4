@@ -244,12 +244,10 @@ def rank_bm25(raw_match_info):
             else:
                 d = 1 - b + (b * (float(num_tokens) / float(average_num_tokens)))
 
-            phrase_column_x = [
-                v
-                for v in match_info["x"]["value"]
-                if v["column_index"] == column_index
-                and v["phrase_index"] == phrase_index
-            ][0]
+            # _annotate_matchinfo emits one row per phrase, in column order.
+            phrase_column_x = match_info["x"]["value"][
+                phrase_index * column_count + column_index
+            ]
             term_frequency = float(phrase_column_x["hits_this_column_this_row"])
             docs_with_hits = float(phrase_column_x["docs_with_hits"])
 
