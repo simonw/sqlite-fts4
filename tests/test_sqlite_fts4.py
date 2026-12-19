@@ -84,6 +84,20 @@ def test_rank_bm25(conn):
     assert pytest.approx(-0.438011) == results[1][2]
 
 
+def test_rank_bm25_multiple_phrases_and_columns(conn):
+    results = conn.execute(
+        """
+        select rowid, rank_bm25(matchinfo(search, 'pcnalx'))
+        from search where search match ? order by rowid
+        """,
+        ["dog OR cat"],
+    ).fetchall()
+    assert [rowid for rowid, score in results] == [1, 2, 4]
+    assert [score for rowid, score in results] == pytest.approx(
+        [-1.459328515, -1.459328515, -0.749035952]
+    )
+
+
 def test_rank_bm25_no_match(conn):
     results = conn.execute(
         """
